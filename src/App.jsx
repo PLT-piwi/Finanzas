@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import * as XLSX from 'xlsx';
 import AddTransactionView from './components/AddTransactionView';
 import DashboardView from './components/DashboardView';
 import GoalsView from './components/GoalsView';
@@ -60,12 +61,6 @@ export default function App() {
   };
 
   const handleExport = () => {
-    const XLSX = window.XLSX;
-    if (!XLSX) {
-      alert('Librería XLSX no cargada');
-      return;
-    }
-
     const wb = XLSX.utils.book_new();
 
     const all = transactions.map((t) => ({
@@ -136,9 +131,25 @@ export default function App() {
     return true;
   };
 
+  const withdrawGoal = (id, amount) => {
+    const amt = Number(amount);
+    if (!amt || isNaN(amt) || amt <= 0) return false;
+    const goal = goals.find((g) => g.id === id);
+    if (!goal || amt > goal.current) return false;
+    setGoals((prev) =>
+      prev.map((g) => (g.id === id ? { ...g, current: g.current - amt } : g)),
+    );
+    showToast('✓ Retiro registrado');
+    return true;
+  };
+
   const deleteGoal = (id) => {
     setGoals((prev) => prev.filter((g) => g.id !== id));
     showToast('Meta eliminada');
+  };
+
+  const resetForm = () => {
+    setForm({ description: '', amount: '', category: CATEGORIES.expense[0], month: now.getMonth(), year: now.getFullYear() });
   };
 
   const editTransaction = (tx) => {
@@ -154,7 +165,16 @@ export default function App() {
   setView('add');
 };
 
-// Modifica addTransaction para que detecte si es edición:
+  const cancelEdit = () => {
+    setEditingTx(null);
+    resetForm();
+  };
+
+  const goToView = (v) => {
+    if (editingTx) cancelEdit();
+    setView(v);
+  };
+
 const addTransaction = () => {
   if (!form.description.trim() || Number(form.amount) <= 0) return;
 
@@ -167,7 +187,7 @@ const addTransaction = () => {
       )
     );
     setEditingTx(null);
-    setForm({ description: '', amount: '', category: CATEGORIES.expense[0], month: now.getMonth(), year: now.getFullYear() });
+    resetForm();
     showToast('✓ Transacción editada');
     return;
   }
@@ -191,7 +211,7 @@ const addTransaction = () => {
     <>
       <Sidebar
         view={view}
-        setView={setView}
+        setView={goToView}
         filterMonth={filterMonth}
         setFilterMonth={setFilterMonth}
         filterYear={filterYear}
@@ -214,8 +234,8 @@ const addTransaction = () => {
               onEditTx={editTransaction} 
             />
           )}
-          {view === 'add' && <AddTransactionView addType={addType} setAddType={setAddType} form={form} setForm={setForm} onAddTransaction={addTransaction} isEditing={!!editingTx} />}
-          {view === 'goals' && <GoalsView goals={goals} onAddGoal={addGoal} onDepositGoal={depositGoal} onDeleteGoal={deleteGoal} />}
+          {view === 'add' && <AddTransactionView addType={addType} setAddType={setAddType} form={form} setForm={setForm} onAddTransaction={addTransaction} isEditing={!!editingTx} onCancelEdit={cancelEdit} />}
+          {view === 'goals' && <GoalsView goals={goals} onAddGoal={addGoal} onDepositGoal={depositGoal} onWithdrawGoal={withdrawGoal} onDeleteGoal={deleteGoal} />}
         </div>
         <footer
           style={{

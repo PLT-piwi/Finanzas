@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { formatCLP } from '../utils';
 
-export default function GoalsView({ goals, onAddGoal, onDepositGoal, onDeleteGoal }) {
+export default function GoalsView({ goals, onAddGoal, onDepositGoal, onWithdrawGoal, onDeleteGoal }) {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isDepositOpen, setIsDepositOpen] = useState(false);
+  const [isWithdrawOpen, setIsWithdrawOpen] = useState(false);
   const [isDeleteOpen, setIsDeleteOpen] = useState(false);
   const [selectedGoalId, setSelectedGoalId] = useState('');
 
@@ -16,6 +17,8 @@ export default function GoalsView({ goals, onAddGoal, onDepositGoal, onDeleteGoa
   const [addErrors, setAddErrors] = useState({});
   const [depositAmount, setDepositAmount] = useState('');
   const [depositError, setDepositError] = useState('');
+  const [withdrawAmount, setWithdrawAmount] = useState('');
+  const [withdrawError, setWithdrawError] = useState('');
 
   const selectedGoal = useMemo(
     () => goals.find((g) => g.id === selectedGoalId) || null,
@@ -45,6 +48,20 @@ export default function GoalsView({ goals, onAddGoal, onDepositGoal, onDeleteGoa
     setSelectedGoalId('');
     setDepositAmount('');
     setDepositError('');
+  };
+
+  const openWithdrawModal = (id) => {
+    setSelectedGoalId(id);
+    setWithdrawAmount('');
+    setWithdrawError('');
+    setIsWithdrawOpen(true);
+  };
+
+  const closeWithdrawModal = () => {
+    setIsWithdrawOpen(false);
+    setSelectedGoalId('');
+    setWithdrawAmount('');
+    setWithdrawError('');
   };
 
   const openDeleteModal = (id) => {
@@ -100,6 +117,23 @@ export default function GoalsView({ goals, onAddGoal, onDepositGoal, onDeleteGoa
     if (ok) closeDepositModal();
   };
 
+  const submitWithdraw = () => {
+    if (!selectedGoal) return;
+
+    const amt = Number(withdrawAmount);
+    if (!withdrawAmount || isNaN(amt) || amt <= 0) {
+      setWithdrawError('Ingresa un monto válido mayor a 0.');
+      return;
+    }
+    if (amt > selectedGoal.current) {
+      setWithdrawError('No puedes retirar más de lo ahorrado.');
+      return;
+    }
+
+    const ok = onWithdrawGoal(selectedGoal.id, withdrawAmount);
+    if (ok) closeWithdrawModal();
+  };
+
   const confirmDelete = () => {
     if (!selectedGoal) return;
     onDeleteGoal(selectedGoal.id);
@@ -117,11 +151,15 @@ export default function GoalsView({ goals, onAddGoal, onDepositGoal, onDeleteGoa
       <div className="goals-grid">
         {goals.map((g) => {
           const pct = g.target > 0 ? Math.min(100, Math.round((g.current / g.target) * 100)) : 0;
+          const color = g.color || 'teal';
           return (
             <div key={g.id} className="goal-card">
               <div className="goal-card__header">
                 <p className="goal-card__name">{g.name}</p>
-                <span className="goal-card__pct">{pct}%</span>
+                <span className={`goal-card__pct goal-pct-${color}`}>{pct}%</span>
+              </div>
+              <div className="goal-card__track">
+                <div className={`goal-card__fill goal-color-${color}`} style={{ width: `${pct}%` }} />
               </div>
               <div className="goal-card__amounts">
                 <span>{formatCLP(g.current)} ahorrado</span>
@@ -130,6 +168,9 @@ export default function GoalsView({ goals, onAddGoal, onDepositGoal, onDeleteGoa
               <div className="goal-card__actions">
                 <button className="btn btn--secondary" onClick={() => openDepositModal(g.id)}>
                   + Depositar
+                </button>
+                <button className="btn btn--ghost" onClick={() => openWithdrawModal(g.id)}>
+                  - Retirar
                 </button>
                 <button className="btn btn--ghost btn--danger" onClick={() => openDeleteModal(g.id)}>
                   Borrar
@@ -251,6 +292,38 @@ export default function GoalsView({ goals, onAddGoal, onDepositGoal, onDeleteGoa
                 Confirmar
               </button>
               <button className="btn btn--ghost" onClick={closeDepositModal}>
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isWithdrawOpen && selectedGoal && (
+        <div className="modal-overlay" role="dialog" aria-modal="true">
+          <div className="modal">
+            <p className="modal__title">Retirar de "{selectedGoal.name}"</p>
+            <div className="field">
+              <label className="field__label">Monto a retirar ($)</label>
+              <input
+                className="field__input field__input--mono"
+                type="number"
+                value={withdrawAmount}
+                onChange={(e) => {
+                  setWithdrawError('');
+                  setWithdrawAmount(e.target.value);
+                }}
+                placeholder="0"
+                min="0"
+                max={selectedGoal.current}
+              />
+              {withdrawError && <p className="field__error">{withdrawError}</p>}
+            </div>
+            <div className="modal__actions">
+              <button className="btn btn--primary" onClick={submitWithdraw}>
+                Confirmar
+              </button>
+              <button className="btn btn--ghost" onClick={closeWithdrawModal}>
                 Cancelar
               </button>
             </div>

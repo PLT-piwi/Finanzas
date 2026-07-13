@@ -4,6 +4,12 @@ const path = require('path');
 
 Menu.setApplicationMenu(null); // 👈 esto elimina la barra
 
+function resolveIcon() {
+  const distIcon = path.join(__dirname, '..', 'dist', 'iconFinanza.ico');
+  const publicIcon = path.join(__dirname, '..', 'public', 'iconFinanza.ico');
+  return fs.existsSync(distIcon) ? distIcon : publicIcon;
+}
+
 function createWindow() {
   const win = new BrowserWindow({
     width: 1100,
@@ -12,6 +18,7 @@ function createWindow() {
     minHeight: 500,
     title: 'Mis Finanzas',
     titleBarStyle: 'hiddenInset',
+    icon: resolveIcon(),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,

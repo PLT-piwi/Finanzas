@@ -16,7 +16,8 @@
   },
   "dependencies": {
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.5.2",
@@ -33,11 +34,11 @@
     "executableName": "Organizador de Finanzas",
     "icon": "build/iconFinanza.png",
     "extraResources": [
-    {
-      "from": "build/iconFinanza.ico",
-      "to": "iconFinanza.ico"
-    }
-  ],
+      {
+        "from": "build/iconFinanza.ico",
+        "to": "iconFinanza.ico"
+      }
+    ],
     "directories": {
       "output": "release"
     },
@@ -52,14 +53,19 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ]
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "installerLanguages": ["es_ES", "en_US"],
+      "installerLanguages": [
+        "es_ES",
+        "en_US"
+      ],
       "language": "3082",
       "artifactName": "${productName}-Setup-${version}.${ext}"
     }

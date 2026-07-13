@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CATEGORIES, MONTHS } from '../constants';
 
-export default function AddTransactionView({ addType, setAddType, form, setForm, onAddTransaction, isEditing }) {
+export default function AddTransactionView({ addType, setAddType, form, setForm, onAddTransaction, isEditing, onCancelEdit }) {
   const [errors, setErrors] = useState({});
 
   const clearError = (field) => {
@@ -11,6 +11,11 @@ export default function AddTransactionView({ addType, setAddType, form, setForm,
       delete next[field];
       return next;
     });
+  };
+
+  const handleTypeChange = (type) => {
+    setAddType(type);
+    setForm((prev) => ({ ...prev, category: CATEGORIES[type][0] }));
   };
 
   const handleSubmit = () => {
@@ -30,8 +35,8 @@ export default function AddTransactionView({ addType, setAddType, form, setForm,
       </header>
       <div className="card form-card">
         <div className="type-toggle">
-          <button className={`type-btn ${addType === 'expense' ? 'active' : ''}`} onClick={() => setAddType('expense')}>Gasto</button>
-          <button className={`type-btn ${addType === 'income' ? 'active' : ''}`} onClick={() => setAddType('income')}>Ingreso</button>
+          <button className={`type-btn ${addType === 'expense' ? 'active' : ''}`} onClick={() => handleTypeChange('expense')}>Gasto</button>
+          <button className={`type-btn ${addType === 'income' ? 'active' : ''}`} onClick={() => handleTypeChange('income')}>Ingreso</button>
         </div>
         <div className="form-grid">
           <div className="field field--full">
@@ -78,6 +83,11 @@ export default function AddTransactionView({ addType, setAddType, form, setForm,
         <button className="btn btn--primary btn--full" onClick={handleSubmit}>
           {isEditing ? 'Guardar cambios' : 'Agregar transacción'}
         </button>
+        {isEditing && (
+          <button className="btn btn--ghost btn--full" onClick={onCancelEdit}>
+            Cancelar edición
+          </button>
+        )}
       </div>
     </section>
   );
