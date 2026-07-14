@@ -13,7 +13,6 @@ export default function Sidebar({ view, setView, filterMonth, setFilterMonth, fi
           ['transactions', 'Transacciones'],
           ['add', 'Agregar'],
           ['goals', 'Metas'],
-          ['bank', 'Banco'],
         ].map(([id, label]) => (
           <button key={id} className={`nav-item ${view === id ? 'active' : ''}`} onClick={() => setView(id)}>
             {label}

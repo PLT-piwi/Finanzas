@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as XLSX from 'xlsx';
 import AddTransactionView from './components/AddTransactionView';
-import BankSyncView from './components/BankSyncView';
 import DashboardView from './components/DashboardView';
 import GoalsView from './components/GoalsView';
 import Sidebar from './components/Sidebar';
 import TransactionsView from './components/TransactionsView';
 import { CATEGORIES, MONTHS } from './constants';
 import { getMonthlyHistory, groupByCategory } from './utils';
-import { guessCategory } from './utils/categorize';
 import { loadAppData, saveAppData } from './utils/storage';
 
 export default function App() {
@@ -56,36 +54,6 @@ export default function App() {
   );
 
   const monthlyHistory = useMemo(() => getMonthlyHistory(transactions, 6), [transactions]);
-
-  const importMovements = (movements) => {
-    const existingIds = new Set(transactions.map((t) => t.externalId).filter(Boolean));
-    const fresh = [];
-
-    for (const m of movements) {
-      if (m.status !== 'confirmed') continue;
-      if (existingIds.has(m.id)) continue;
-
-      const type = m.amount < 0 ? 'expense' : 'income';
-      const date = new Date(m.transaction_date || m.post_date);
-      fresh.push({
-        id: `fintoc_${m.id}`,
-        externalId: m.id,
-        type,
-        description: m.description || m.comment || 'Movimiento bancario',
-        category: guessCategory(m.description || m.comment || '', type),
-        amount: Math.abs(m.amount),
-        month: date.getMonth(),
-        year: date.getFullYear(),
-        createdAt: new Date().toISOString(),
-      });
-      existingIds.add(m.id);
-    }
-
-    if (fresh.length) {
-      setTransactions((prev) => [...fresh, ...prev]);
-    }
-    return { imported: fresh.length, skipped: movements.length - fresh.length };
-  };
 
   const deleteTx = (id) => {
     setTransactions((prev) => prev.filter((t) => t.id !== id));
@@ -268,7 +236,6 @@ const addTransaction = () => {
           )}
           {view === 'add' && <AddTransactionView addType={addType} setAddType={setAddType} form={form} setForm={setForm} onAddTransaction={addTransaction} isEditing={!!editingTx} onCancelEdit={cancelEdit} />}
           {view === 'goals' && <GoalsView goals={goals} onAddGoal={addGoal} onDepositGoal={depositGoal} onWithdrawGoal={withdrawGoal} onDeleteGoal={deleteGoal} />}
-          {view === 'bank' && <BankSyncView onImportMovements={importMovements} />}
         </div>
         <footer
           style={{
