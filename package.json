@@ -29,6 +29,7 @@
     "wait-on": "^8.0.3"
   },
   "build": {
+    "publish": null,
     "appId": "com.piwi.misfinanzas",
     "productName": "Mis Finanzas",
     "executableName": "Organizador de Finanzas",
