@@ -237,18 +237,7 @@ const addTransaction = () => {
           {view === 'add' && <AddTransactionView addType={addType} setAddType={setAddType} form={form} setForm={setForm} onAddTransaction={addTransaction} isEditing={!!editingTx} onCancelEdit={cancelEdit} />}
           {view === 'goals' && <GoalsView goals={goals} onAddGoal={addGoal} onDepositGoal={depositGoal} onWithdrawGoal={withdrawGoal} onDeleteGoal={deleteGoal} />}
         </div>
-        <footer
-          style={{
-            borderTop: '1px solid #E8ECF0',
-            padding: '10px 18px',
-            textAlign: 'center',
-            fontSize: 11,
-            color: '#94A3B8',
-            background: '#fff',
-            marginTop: 'auto',
-            flexShrink: 0,
-          }}
-        >
+        <footer className="app-footer">
           © {new Date().getFullYear()} Organizador de Finanzas · Todos los derechos reservados Daniel Solano Godoy 🐥
         </footer>
       </main>

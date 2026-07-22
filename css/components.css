@@ -23,8 +23,8 @@
 }
 
 .nav-item.active {
-  background: rgba(29,158,117,0.18);
-  color: var(--green-200);
+  background: rgba(92,118,154,0.22);
+  color: #fff;
 }
 
 .nav-item__icon {
@@ -119,10 +119,10 @@
 .btn:active { transform: scale(0.98); }
 
 .btn--primary {
-  background: var(--green-400);
+  background: var(--primary);
   color: #fff;
 }
-.btn--primary:hover { opacity: 0.88; }
+.btn--primary:hover { background: var(--primary-dark); }
 
 .btn--secondary {
   background: var(--bg-card);
@@ -137,14 +137,14 @@
 .btn--ghost:hover { background: var(--gray-100); }
 
 .btn--export {
-  background: rgba(29,158,117,0.14);
-  color: var(--green-200);
-  border-color: rgba(29,158,117,0.25);
+  background: rgba(92,118,154,0.16);
+  color: #A9BDD8;
+  border-color: rgba(92,118,154,0.35);
   font-size: var(--text-xs);
   width: 100%;
   justify-content: center;
 }
-.btn--export:hover { background: rgba(29,158,117,0.22); }
+.btn--export:hover { background: rgba(92,118,154,0.26); }
 
 .btn--full { width: 100%; justify-content: center; padding: var(--space-3) var(--space-4); }
 
@@ -214,8 +214,8 @@
 }
 
 .field__input:focus {
-  border-color: var(--green-400);
-  box-shadow: 0 0 0 3px rgba(29,158,117,0.12);
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(92,118,154,0.22);
 }
 
 .field__input--mono {
@@ -249,11 +249,11 @@
   width: 100%;
 }
 
-.select-pill:focus { outline: none; border-color: var(--green-400); }
+.select-pill:focus { outline: none; border-color: var(--primary); }
 
-/* Select pill en header (fondo claro) */
+/* Select pill sobre una card, en vez del sidebar */
 .header-actions .select-pill {
-  background: var(--bg-card);
+  background: var(--bg-input);
   border-color: var(--border-mid);
   color: var(--text-primary);
 }

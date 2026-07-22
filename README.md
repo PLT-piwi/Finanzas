@@ -79,8 +79,10 @@ Edita el array `CATEGORIES` en `js/data.js` y agrega el color correspondiente en
 ### Cambiar moneda
 En `js/utils.js`, función `formatCLP`, cambia `'CLP'` por `'USD'`, `'EUR'`, etc.
 
-### Activar modo oscuro
-En `css/variables.css`, descomenta el bloque `@media (prefers-color-scheme: dark)`.
+### Modo oscuro
+La app usa un tema oscuro fijo (no depende de la preferencia del sistema). Los
+colores base están en `css/variables.css`; el acento de botones y detalles es
+`--primary: #5C769A`.
 
 ---
 

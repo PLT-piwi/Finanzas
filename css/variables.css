@@ -31,34 +31,38 @@
   --coral-50:  #FAECE7;
   --coral-400: #D85A30;
 
-  --gray-50:   #F8F8F7;
-  --gray-100:  #F1EFE8;
-  --gray-200:  #E4E2D9;
-  --gray-400:  #B4B2A9;
-  --gray-600:  #5F5E5A;
-  --gray-800:  #2C2C2A;
-  --gray-900:  #1A1A18;
+  --gray-50:   #1A1D22;
+  --gray-100:  #242830;
+  --gray-200:  #2F343D;
+  --gray-400:  #929DAF;
+  --gray-600:  #B4B2A9;
+  --gray-800:  #E4E2D9;
+  --gray-900:  #0B0D10;
 
-  /* --- Colores semánticos (fondo claro) --- */
-  --bg-page:      #F1EFE8;
-  --bg-card:      #FFFFFF;
-  --bg-sidebar:   #1A1A18;
-  --bg-input:     #F8F8F7;
+  /* --- Colores semánticos (modo oscuro) --- */
+  --bg-page:      #0B0D10;
+  --bg-card:      #16191E;
+  --bg-sidebar:   #000000;
+  --bg-input:     #1C2027;
 
-  --text-primary:   #1A1A18;
-  --text-secondary: #5F5E5A;
-  --text-muted:     #B4B2A9;
+  --text-primary:   #E8EAEE;
+  --text-secondary: #929DAF;
+  --text-muted:     #6B7484;
   --text-on-dark:   #FFFFFF;
   --text-on-green:  #E1F5EE;
 
-  --border-light: rgba(0,0,0,0.07);
-  --border-mid:   rgba(0,0,0,0.12);
+  --border-light: rgba(255,255,255,0.07);
+  --border-mid:   rgba(255,255,255,0.12);
 
   /* --- Colores de acción --- */
   --color-income:  var(--green-400);
   --color-expense: var(--red-400);
   --color-balance: var(--blue-400);
-  --color-accent:  var(--green-400);
+  --color-accent:  var(--primary);
+
+  /* --- Acento principal (botones y detalles) --- */
+  --primary:      #5C769A;
+  --primary-dark: #4A6182;
 
   /* --- Tipografía --- */
   --font-body:  'Inter', system-ui, sans-serif;
@@ -91,21 +95,6 @@
   --sidebar-width: 220px;
 
   /* --- Sombras --- */
-  --shadow-card: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
-  --shadow-modal: 0 20px 60px rgba(0,0,0,0.18);
+  --shadow-card: 0 1px 3px rgba(0,0,0,0.25), 0 1px 2px rgba(0,0,0,0.2);
+  --shadow-modal: 0 20px 60px rgba(0,0,0,0.5);
 }
-
-/* Modo oscuro — descomentar para activar
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-page:      #111110;
-    --bg-card:      #1E1E1C;
-    --bg-input:     #2A2A28;
-    --text-primary:   #F1EFE8;
-    --text-secondary: #B4B2A9;
-    --text-muted:     #5F5E5A;
-    --border-light: rgba(255,255,255,0.06);
-    --border-mid:   rgba(255,255,255,0.10);
-  }
-}
-*/
