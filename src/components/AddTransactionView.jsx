@@ -35,8 +35,8 @@ export default function AddTransactionView({ addType, setAddType, form, setForm,
       </header>
       <div className="card form-card">
         <div className="type-toggle">
-          <button className={`type-btn ${addType === 'expense' ? 'active' : ''}`} onClick={() => handleTypeChange('expense')}>Gasto</button>
-          <button className={`type-btn ${addType === 'income' ? 'active' : ''}`} onClick={() => handleTypeChange('income')}>Ingreso</button>
+          <button data-type="expense" className={`type-btn ${addType === 'expense' ? 'active' : ''}`} onClick={() => handleTypeChange('expense')}>Gasto</button>
+          <button data-type="income" className={`type-btn ${addType === 'income' ? 'active' : ''}`} onClick={() => handleTypeChange('income')}>Ingreso</button>
         </div>
         <div className="form-grid">
           <div className="field field--full">
@@ -52,7 +52,7 @@ export default function AddTransactionView({ addType, setAddType, form, setForm,
           <div className="field">
             <label className="field__label">Monto (CLP)</label>
             <input
-              className="field__input field__input--mono"
+              className="field__input field__input--amount"
               type="number"
               value={form.amount}
               onChange={(e) => { clearError('amount'); setForm({ ...form, amount: e.target.value }); }}

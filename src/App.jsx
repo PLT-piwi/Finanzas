@@ -4,6 +4,7 @@ import AddTransactionView from './components/AddTransactionView';
 import DashboardView from './components/DashboardView';
 import GoalsView from './components/GoalsView';
 import Sidebar from './components/Sidebar';
+import SyncPanel from './components/SyncPanel';
 import TransactionsView from './components/TransactionsView';
 import { CATEGORIES, MONTHS } from './constants';
 import { getMonthlyHistory, groupByCategory } from './utils';
@@ -15,8 +16,12 @@ export default function App() {
   const [filterMonth, setFilterMonth] = useState(now.getMonth());
   const [filterYear, setFilterYear] = useState(now.getFullYear());
   const [addType, setAddType] = useState('expense');
-  const [transactions, setTransactions] = useState(() => loadAppData().transactions);
-  const [goals, setGoals] = useState(() => loadAppData().goals);
+  const [data, setData] = useState(loadAppData);
+  const { transactions, goals } = data;
+  const setTransactions = (update) => setData((d) => ({ ...d, transactions: update(d.transactions) }));
+  const setGoals = (update) => setData((d) => ({ ...d, goals: update(d.goals) }));
+  // Los borrados se anotan para que la sincronización no los reviva
+  const removeRecord = (list, id) => setData((d) => ({ ...d, [list]: d[list].filter((r) => r.id !== id), deleted: [...d.deleted, id] }));
   const [txFilterType, setTxFilterType] = useState('all');
   const [txFilterCat, setTxFilterCat] = useState('all');
   const [form, setForm] = useState({ description: '', amount: '', category: CATEGORIES.expense[0], month: now.getMonth(), year: now.getFullYear() });
@@ -30,8 +35,8 @@ export default function App() {
       skipSaveRef.current = false;
       return;
     }
-    saveAppData({ transactions, goals });
-  }, [transactions, goals]);
+    saveAppData(data);
+  }, [data]);
 
   const showToast = (msg) => {
     setToast(msg);
@@ -56,7 +61,7 @@ export default function App() {
   const monthlyHistory = useMemo(() => getMonthlyHistory(transactions, 6), [transactions]);
 
   const deleteTx = (id) => {
-    setTransactions((prev) => prev.filter((t) => t.id !== id));
+    removeRecord('transactions', id);
     showToast('Transacción eliminada');
   };
 
@@ -116,6 +121,7 @@ export default function App() {
       target: Number(target),
       current: Number(current) || 0,
       color: color || 'teal',
+      updatedAt: Date.now(),
     };
     setGoals((prev) => [...prev, goal]);
     showToast('✓ Meta creada');
@@ -125,7 +131,7 @@ export default function App() {
     const amt = Number(amount);
     if (!amt || isNaN(amt) || amt <= 0) return false;
     setGoals((prev) =>
-      prev.map((g) => (g.id === id ? { ...g, current: g.current + amt } : g)),
+      prev.map((g) => (g.id === id ? { ...g, current: g.current + amt, updatedAt: Date.now() } : g)),
     );
     showToast('✓ Depósito registrado');
     return true;
@@ -137,14 +143,14 @@ export default function App() {
     const goal = goals.find((g) => g.id === id);
     if (!goal || amt > goal.current) return false;
     setGoals((prev) =>
-      prev.map((g) => (g.id === id ? { ...g, current: g.current - amt } : g)),
+      prev.map((g) => (g.id === id ? { ...g, current: g.current - amt, updatedAt: Date.now() } : g)),
     );
     showToast('✓ Retiro registrado');
     return true;
   };
 
   const deleteGoal = (id) => {
-    setGoals((prev) => prev.filter((g) => g.id !== id));
+    removeRecord('goals', id);
     showToast('Meta eliminada');
   };
 
@@ -182,7 +188,7 @@ const addTransaction = () => {
     setTransactions((prev) =>
       prev.map((t) =>
         t.id === editingTx
-          ? { ...t, type: addType, description: form.description.trim(), category: form.category, amount: Number(form.amount), month: Number(form.month), year: Number(form.year) }
+          ? { ...t, type: addType, description: form.description.trim(), category: form.category, amount: Number(form.amount), month: Number(form.month), year: Number(form.year), updatedAt: Date.now() }
           : t
       )
     );
@@ -201,6 +207,7 @@ const addTransaction = () => {
     month: Number(form.month),
     year: Number(form.year),
     createdAt: new Date().toISOString(),
+    updatedAt: Date.now(),
   };
   setTransactions((prev) => [tx, ...prev]);
   setForm((prev) => ({ ...prev, description: '', amount: '' }));
@@ -218,6 +225,7 @@ const addTransaction = () => {
         setFilterYear={setFilterYear}
         years={years}
         onExport={handleExport}
+        syncPanel={<SyncPanel data={data} setData={setData} />}
       />
 
 <main className="main">

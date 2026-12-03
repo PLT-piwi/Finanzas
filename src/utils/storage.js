@@ -1,6 +1,6 @@
 import { STORAGE_KEY } from '../constants';
 
-const EMPTY = { transactions: [], goals: [] };
+const EMPTY = { transactions: [], goals: [], deleted: [] };
 
 export function loadAppData() {
   try {
@@ -11,19 +11,21 @@ export function loadAppData() {
     return {
       transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
       goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+      deleted: Array.isArray(parsed.deleted) ? parsed.deleted : [],
     };
   } catch {
     return { ...EMPTY };
   }
 }
 
-export function saveAppData({ transactions, goals }) {
+export function saveAppData({ transactions, goals, deleted }) {
   try {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
         transactions: transactions ?? [],
         goals: goals ?? [],
+        deleted: deleted ?? [],
       }),
     );
   } catch (e) {

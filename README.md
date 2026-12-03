@@ -86,6 +86,17 @@ colores base están en `css/variables.css`; el acento de botones y detalles es
 
 ---
 
+## Sincronizar con el teléfono por Wi-Fi
+
+1. En la app de escritorio pulsa **Sincronizar por Wi-Fi**. Si Windows pregunta, permite el acceso solo en redes privadas.
+2. En el teléfono, conectado a la misma red, abre en el navegador la dirección que muestra el PC.
+3. Pulsa **Vincular con el PC** y escribe el código.
+
+La app del PC debe estar abierta. La conexión no va cifrada: úsala solo en tu red de casa.
+En modo desarrollo, ejecuta antes `npm run build`: el teléfono recibe los archivos de `dist/`.
+
+---
+
 ## Funcionalidades
 
 - ✅ Dashboard con métricas del mes (ingresos, gastos, balance, tasa de ahorro)

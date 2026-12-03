@@ -207,7 +207,7 @@ export default function GoalsView({ goals, onAddGoal, onDepositGoal, onWithdrawG
             <div className="field">
               <label className="field__label">Meta ($)</label>
               <input
-                className="field__input field__input--mono"
+                className="field__input field__input--amount"
                 type="number"
                 value={addForm.target}
                 onChange={(e) => {
@@ -226,7 +226,7 @@ export default function GoalsView({ goals, onAddGoal, onDepositGoal, onWithdrawG
             <div className="field">
               <label className="field__label">Ya ahorrado ($)</label>
               <input
-                className="field__input field__input--mono"
+                className="field__input field__input--amount"
                 type="number"
                 value={addForm.current}
                 onChange={(e) => {
@@ -275,7 +275,7 @@ export default function GoalsView({ goals, onAddGoal, onDepositGoal, onWithdrawG
             <div className="field">
               <label className="field__label">Monto a depositar ($)</label>
               <input
-                className="field__input field__input--mono"
+                className="field__input field__input--amount"
                 type="number"
                 value={depositAmount}
                 onChange={(e) => {
@@ -306,7 +306,7 @@ export default function GoalsView({ goals, onAddGoal, onDepositGoal, onWithdrawG
             <div className="field">
               <label className="field__label">Monto a retirar ($)</label>
               <input
-                className="field__input field__input--mono"
+                className="field__input field__input--amount"
                 type="number"
                 value={withdrawAmount}
                 onChange={(e) => {
@@ -335,11 +335,11 @@ export default function GoalsView({ goals, onAddGoal, onDepositGoal, onWithdrawG
         <div className="modal-overlay" role="dialog" aria-modal="true">
           <div className="modal">
             <p className="modal__title">Eliminar meta</p>
-            <p className="empty-state" style={{ padding: 0, textAlign: 'left' }}>
+            <p className="empty-state" style={{ padding: 0 }}>
               ¿Seguro que quieres eliminar <strong>{selectedGoal.name}</strong>?
             </p>
             <div className="modal__actions">
-              <button className="btn btn--danger btn--secondary" onClick={confirmDelete}>
+              <button className="btn btn--secondary btn--danger" onClick={confirmDelete}>
                 Eliminar
               </button>
               <button className="btn btn--ghost" onClick={closeDeleteModal}>

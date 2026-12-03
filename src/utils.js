@@ -3,12 +3,6 @@ import { MONTHS } from './constants';
 export const formatCLP = (amount) =>
   new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(amount || 0);
 
-export const formatShort = (amount) => {
-  if (amount >= 1_000_000) return '$' + (amount / 1_000_000).toFixed(1) + 'M';
-  if (amount >= 1_000) return '$' + Math.round(amount / 1_000) + 'k';
-  return '$' + amount;
-};
-
 export const calcTotals = (txs) => {
   let income = 0;
   let expense = 0;
@@ -58,8 +52,8 @@ export const drawMonthlyChart = (canvas, history) => {
   ctx.clearRect(0, 0, W, H);
 
   if (!history.length) {
-    ctx.fillStyle = '#929DAF';
-    ctx.font = '13px Inter, sans-serif';
+    ctx.fillStyle = '#8a97aa';
+    ctx.font = '13px Archivo, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Sin datos aún', W / 2, H / 2);
     return;
@@ -80,24 +74,24 @@ export const drawMonthlyChart = (canvas, history) => {
     const x = padL + i * barGroup + (barGroup - barW * 2 - gap) / 2;
 
     const hInc = (row.income / maxVal) * chartH;
-    ctx.fillStyle = '#1D9E75';
+    ctx.fillStyle = '#82c9a3';
     ctx.beginPath();
     ctx.roundRect(x, padT + chartH - hInc, barW, hInc, [3, 3, 0, 0]);
     ctx.fill();
 
     const hExp = (row.expense / maxVal) * chartH;
-    ctx.fillStyle = '#D85A30';
+    ctx.fillStyle = '#ee8f86';
     ctx.beginPath();
     ctx.roundRect(x + barW + gap, padT + chartH - hExp, barW, hExp, [3, 3, 0, 0]);
     ctx.fill();
 
-    ctx.fillStyle = '#929DAF';
-    ctx.font = '10px Inter, sans-serif';
+    ctx.fillStyle = '#8a97aa';
+    ctx.font = '12px Archivo, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(MONTHS[row.month].slice(0, 3), x + barW + gap / 2, H - padB + 14);
   });
 
-  ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+  ctx.strokeStyle = '#46546a';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(padL, padT + chartH);

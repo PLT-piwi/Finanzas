@@ -1,4 +1,4 @@
-const { app, BrowserWindow, shell, Menu } = require('electron');
+const { app, BrowserWindow, shell, Menu, ipcMain } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
@@ -22,6 +22,7 @@ function createWindow() {
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
+      preload: path.join(__dirname, 'preload.cjs'),
       partition: 'persist:finanzas',
     },
   });
@@ -45,7 +46,24 @@ function createWindow() {
   });
 }
 
-app.whenReady().then(createWindow);
+async function setupSync() {
+  const { createSync } = await import('./syncServer.mjs');
+  const sync = createSync({
+    file: path.join(app.getPath('userData'), 'sync.json'),
+    distDir: path.join(__dirname, '..', 'dist'),
+    onChange: () => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send('sync:changed')),
+  });
+  ipcMain.handle('sync:info', () => sync.info());
+  ipcMain.handle('sync:enable', () => sync.enable());
+  ipcMain.handle('sync:disable', () => sync.disable());
+  ipcMain.handle('sync:push', (_, data) => sync.push(data));
+  await sync.resume().catch((e) => console.warn('No se pudo iniciar la sincronización Wi-Fi:', e));
+}
+
+app.whenReady().then(async () => {
+  await setupSync();
+  createWindow();
+});
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();

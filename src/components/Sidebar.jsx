@@ -1,10 +1,10 @@
 import { MONTHS } from '../constants';
 
-export default function Sidebar({ view, setView, filterMonth, setFilterMonth, filterYear, setFilterYear, years, onExport }) {
+export default function Sidebar({ view, setView, filterMonth, setFilterMonth, filterYear, setFilterYear, years, onExport, syncPanel }) {
   return (
     <aside className="sidebar">
       <div className="sidebar__brand">
-        <span className="sidebar__icon">₱</span>
+        <img className="sidebar__icon" src="./iconFinanza.png" alt="" />
         <span className="sidebar__name">Mis Finanzas</span>
       </div>
       <nav className="sidebar__nav">
@@ -36,9 +36,10 @@ export default function Sidebar({ view, setView, filterMonth, setFilterMonth, fi
             ))}
           </select>
         </div>
-        <button className="btn btn--export" onClick={onExport}>
+        <button className="btn btn--secondary" onClick={onExport}>
           Exportar Excel
         </button>
+        {syncPanel}
       </div>
     </aside>
   );

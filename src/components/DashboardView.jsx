@@ -1,78 +1,82 @@
 import { useEffect } from 'react';
 import { CATEGORY_COLORS } from '../constants';
-import { drawMonthlyChart, formatCLP, formatShort, groupByCategory } from '../utils';
+import { drawMonthlyChart, formatCLP, groupByCategory } from '../utils';
 import TxItem from './TxItem';
-
-function MetricCard({ label, value }) {
-  return (
-    <div className="metric-card">
-      <p className="metric-card__label">{label}</p>
-      <p className="metric-card__value">{value}</p>
-    </div>
-  );
-}
 
 export default function DashboardView({ title, totals, monthTxs, monthlyHistory, canvasRef, onDeleteTx, onEditTx }) {
   const byCategory = groupByCategory(monthTxs);
+  const overspent = totals.balance < 0;
+  const scale = Math.max(totals.income, totals.expense, 1);
+  const savingsRate = totals.income > 0 ? Math.max(0, Math.round((totals.balance / totals.income) * 100)) : 0;
+  const colorOf = (cat) => CATEGORY_COLORS[cat] || CATEGORY_COLORS.Otro;
 
   useEffect(() => {
-    drawMonthlyChart(canvasRef.current, monthlyHistory);
+    const draw = () => drawMonthlyChart(canvasRef.current, monthlyHistory);
+    draw();
+    // Redibuja al cambiar el ancho y cuando termina de cargar la fuente
+    const observer = new ResizeObserver(draw);
+    observer.observe(canvasRef.current.parentElement);
+    document.fonts.ready.then(draw);
+    return () => observer.disconnect();
   }, [canvasRef, monthlyHistory]);
 
   return (
     <section className="view active">
       <header className="view__header">
-        <div>
-          <p className="view__eyebrow">Panel principal</p>
-          <h1 className="view__title">{title}</h1>
-        </div>
+        <h1 className="view__title">{title}</h1>
       </header>
-      <div className="metrics-grid">
-        <MetricCard label="Ingresos" value={formatCLP(totals.income)} />
-        <MetricCard label="Gastos" value={formatCLP(totals.expense)} />
-        <MetricCard label="Balance" value={formatCLP(totals.balance)} />
-        <MetricCard label="Tasa de ahorro" value={`${totals.income > 0 ? Math.max(0, Math.round((totals.balance / totals.income) * 100)) : 0}%`} />
-      </div>
-      <div className="charts-row">
-        <div className="card card--chart">
-          <p className="card__title">Gastos por categoría</p>
-          <div className="category-bars">
-            {byCategory.length === 0 && <p className="empty-state">Sin gastos este mes</p>}
-            {byCategory.map(([cat, amt]) => {
-              const pct = totals.expense > 0 ? Math.round((amt / totals.expense) * 100) : 0;
-              const color = CATEGORY_COLORS[cat] || '#888780';
-              return (
-                <div className="cat-row" key={cat}>
-                  <span className="cat-row__label">{cat}</span>
-                  <div className="cat-row__track">
-                    <div className="cat-row__fill" style={{ width: `${pct}%`, background: color }}>
-                      {pct > 12 && <span className="cat-row__fill-label">{pct}%</span>}
-                    </div>
-                  </div>
-                  <span className="cat-row__amount">{formatShort(amt)}</span>
-                </div>
-              );
-            })}
-          </div>
+      <div className={`month-summary ${overspent ? 'month-summary--over' : ''}`}>
+        <div>
+          <p className="month-summary__label">{overspent ? 'Gastaste de más' : 'Te quedan'}</p>
+          <p className="month-summary__balance">{formatCLP(Math.abs(totals.balance))}</p>
         </div>
-        <div className="card card--chart">
-          <p className="card__title">Evolución mensual</p>
-          <div className="monthly-chart">
+        <dl className="month-summary__figures">
+          <dt>Ingresos</dt>
+          <dd>{formatCLP(totals.income)}</dd>
+          <dt>Gastos</dt>
+          <dd>{formatCLP(totals.expense)}</dd>
+          <dt>Tasa de ahorro</dt>
+          <dd>{savingsRate}%</dd>
+        </dl>
+      </div>
+      <div className="split-bar" aria-hidden="true">
+        {byCategory.map(([cat, amt]) => (
+          <span key={cat} className="split-bar__part" title={`${cat}: ${formatCLP(amt)}`} style={{ width: `${(amt / scale) * 100}%`, background: colorOf(cat) }} />
+        ))}
+        {totals.balance > 0 && (
+          <span className="split-bar__part split-bar__part--free" title={`Te quedan: ${formatCLP(totals.balance)}`} style={{ width: `${(totals.balance / scale) * 100}%` }} />
+        )}
+      </div>
+      {byCategory.length === 0 && <p className="empty-state">Sin gastos este mes.</p>}
+      <ul className="split-list" aria-label="Gastos por categoría">
+        {byCategory.map(([cat, amt]) => (
+          <li key={cat}>
+            <span className="split-list__swatch" style={{ background: colorOf(cat) }} />
+            <span>{cat}</span>
+            <span className="split-list__amount">{formatCLP(amt)}</span>
+            <span className="split-list__pct">{Math.round((amt / totals.expense) * 100)}%</span>
+          </li>
+        ))}
+      </ul>
+      <div className="dashboard-section">
+        <h2 className="section-title">Evolución mensual</h2>
+        <div className="monthly-chart">
+          <div>
             <canvas ref={canvasRef} />
-            <div className="chart-legend">
-              <span className="legend-dot legend-dot--income" /> Ingresos
-              <span className="legend-dot legend-dot--expense" /> Gastos
-            </div>
+          </div>
+          <div className="chart-legend">
+            <span className="legend-dot legend-dot--income" /> Ingresos
+            <span className="legend-dot legend-dot--expense" /> Gastos
           </div>
         </div>
       </div>
-      <div className="card">
-        <p className="card__title">Últimas transacciones</p>
-        <div className="tx-list">
+      <div className="dashboard-section">
+        <h2 className="section-title">Últimas transacciones</h2>
+        <div className="card">
           {monthTxs.slice(0, 5).map((tx) => (
-            <TxItem key={tx.id} tx={tx} onDelete={() => onDeleteTx(tx.id)} onEdit={() => onEditTx(tx)}/>
+            <TxItem key={tx.id} tx={tx} onDelete={() => onDeleteTx(tx.id)} onEdit={() => onEditTx(tx)} />
           ))}
-          {!monthTxs.length && <p className="empty-state">No hay transacciones este mes.</p>}
+          {!monthTxs.length && <p className="empty-state">Agrega tu primer ingreso o gasto del mes en “Agregar”.</p>}
         </div>
       </div>
     </section>
