@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { MONTHS } from '../constants';
 
 export default function Sidebar({ view, setView, filterMonth, setFilterMonth, filterYear, setFilterYear, years, onExport, syncPanel }) {
@@ -36,9 +37,11 @@ export default function Sidebar({ view, setView, filterMonth, setFilterMonth, fi
             ))}
           </select>
         </div>
-        <button className="btn btn--secondary" onClick={onExport}>
-          Exportar Excel
-        </button>
+        {!Capacitor.isNativePlatform() && (
+          <button className="btn btn--secondary" onClick={onExport}>
+            Exportar Excel
+          </button>
+        )}
         {syncPanel}
       </div>
     </aside>

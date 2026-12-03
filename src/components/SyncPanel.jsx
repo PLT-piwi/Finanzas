@@ -1,12 +1,27 @@
+import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { mergeData, sameData } from '../utils/sync';
 
-// En el PC existe el puente de Electron; en el teléfono la página viene del servidor del PC
+// En el PC existe el puente de Electron; en el teléfono es la app instalada o la página que sirve el PC
 const desktop = window.finanzasSync;
+const native = Capacitor.isNativePlatform();
 const CODE_KEY = 'finanzas_sync_code';
+const ADDRESS_KEY = 'finanzas_sync_address';
+
+async function sendToPc(code, data) {
+  const headers = { Authorization: `Bearer ${code}`, 'Content-Type': 'application/json' };
+  if (native) {
+    // Petición nativa: la app no comparte origen con el servidor del PC
+    const url = `${localStorage.getItem(ADDRESS_KEY)}/sync`;
+    const res = await CapacitorHttp.post({ url, headers, data, connectTimeout: 5000, readTimeout: 10000 });
+    return { status: res.status, body: res.data };
+  }
+  const res = await fetch('/sync', { method: 'POST', headers, body: JSON.stringify(data) });
+  return { status: res.status, body: res.ok ? await res.json() : null };
+}
 
 export default function SyncPanel({ data, setData }) {
-  const [isPhone, setIsPhone] = useState(false);
+  const [isPhone, setIsPhone] = useState(native);
   const [info, setInfo] = useState(null);
   const [code, setCode] = useState(() => localStorage.getItem(CODE_KEY) || '');
   const [status, setStatus] = useState('');
@@ -19,6 +34,7 @@ export default function SyncPanel({ data, setData }) {
       desktop.info().then(setInfo);
       return;
     }
+    if (native) return;
     fetch('/sync')
       .then((res) => res.json())
       .then((json) => setIsPhone(json.app === 'mis-finanzas'))
@@ -33,15 +49,15 @@ export default function SyncPanel({ data, setData }) {
         merged = await desktop.push(dataRef.current);
         if (!merged) return;
       } else {
-        const res = await fetch('/sync', { method: 'POST', headers: { Authorization: `Bearer ${code}` }, body: JSON.stringify(dataRef.current) });
+        const res = await sendToPc(code, dataRef.current);
         if (res.status === 401) {
           localStorage.removeItem(CODE_KEY);
           setCode('');
           setStatus('Código incorrecto.');
           return;
         }
-        if (!res.ok) throw new Error(`Error ${res.status}`);
-        merged = await res.json();
+        if (res.status !== 200) throw new Error(`Error ${res.status}`);
+        merged = res.body;
         setStatus('Sincronizado con el PC');
       }
       setData((current) => {
@@ -62,10 +78,14 @@ export default function SyncPanel({ data, setData }) {
   useEffect(() => {
     window.addEventListener('focus', sync);
     window.addEventListener('online', sync);
+    // Al volver a la app instalada no siempre llega "focus"
+    const onVisible = () => document.visibilityState === 'visible' && sync();
+    document.addEventListener('visibilitychange', onVisible);
     const unsubscribe = desktop?.onChange(sync);
     return () => {
       window.removeEventListener('focus', sync);
       window.removeEventListener('online', sync);
+      document.removeEventListener('visibilitychange', onVisible);
       unsubscribe?.();
     };
   }, [sync]);
@@ -89,7 +109,12 @@ export default function SyncPanel({ data, setData }) {
 
   const pair = (event) => {
     event.preventDefault();
-    const value = new FormData(event.target).get('code').trim().toLowerCase();
+    const form = new FormData(event.target);
+    const value = form.get('code').trim().toLowerCase();
+    if (native) {
+      const address = form.get('address').trim().replace(/\/+$/, '');
+      localStorage.setItem(ADDRESS_KEY, /^https?:\/\//i.test(address) ? address : `http://${address}`);
+    }
     localStorage.setItem(CODE_KEY, value);
     setCode(value);
     setStatus('');
@@ -128,6 +153,12 @@ export default function SyncPanel({ data, setData }) {
         <div className="modal-overlay" role="dialog" aria-modal="true" aria-label="Vincular con el PC">
           <form className="modal" onSubmit={pair}>
             <p className="modal__title">Vincular con el PC</p>
+            {native && (
+              <label className="field">
+                <span className="field__label">Dirección que muestra el PC</span>
+                <input className="field__input" name="address" required inputMode="url" autoComplete="off" autoCapitalize="none" placeholder="192.168.1.20:47615" defaultValue={localStorage.getItem(ADDRESS_KEY) || ''} />
+              </label>
+            )}
             <label className="field">
               <span className="field__label">Código que muestra el PC</span>
               <input className="field__input" name="code" required autoFocus autoComplete="off" autoCapitalize="none" />

@@ -97,6 +97,16 @@ En modo desarrollo, ejecuta antes `npm run build`: el teléfono recibe los archi
 
 ---
 
+## App Android
+
+GitHub Actions (**Build Mis Finanzas (Android)**) genera el APK; se descarga desde la ejecución, en *Artifacts*.
+En la app, pulsa **Vincular con el PC** y escribe la dirección y el código que muestra la app de escritorio.
+
+Cada compilación se firma con una clave de prueba distinta: para actualizar hay que desinstalar la anterior,
+así que sincroniza antes para no perder datos.
+
+---
+
 ## Funcionalidades
 
 - ✅ Dashboard con métricas del mes (ingresos, gastos, balance, tasa de ahorro)
